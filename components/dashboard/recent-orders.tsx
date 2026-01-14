@@ -1,3 +1,4 @@
+import Link from "next/link"
 import {
   Table,
   TableBody,
@@ -65,13 +66,17 @@ const getStatusColor = (status: string) => {
   }
 }
 
-export function RecentOrders() {
+interface RecentOrdersProps {
+  onOrderClick?: (orderId: string) => void
+}
+
+export function RecentOrders({ onOrderClick }: RecentOrdersProps) {
   return (
     <div className="bg-white rounded-xl shadow-sm border p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-bold text-black">Recent Orders</h2>
-        <Button variant="ghost" className="text-sm font-bold text-[#3E8940] hover:text-[#3E8940]/80 hover:bg-emerald-50">
-          View All
+        <Button variant="ghost" className="text-sm font-bold text-[#3E8940] hover:text-[#3E8940]/80 hover:bg-emerald-50" asChild>
+          <Link href="/dashboard/orders">View All</Link>
         </Button>
       </div>
       <div>
@@ -88,7 +93,11 @@ export function RecentOrders() {
           </TableHeader>
           <TableBody>
             {orders.map((order) => (
-              <TableRow key={order.id} className="hover:bg-transparent border-b">
+              <TableRow
+                key={order.id}
+                className="hover:bg-slate-50 border-b cursor-pointer transition-colors"
+                onClick={() => onOrderClick?.(order.id)}
+              >
                 <TableCell className="font-semibold text-black py-4 pl-6">{order.id}</TableCell>
                 <TableCell className="py-4">
                   <div className="flex items-center gap-3">
@@ -112,7 +121,7 @@ export function RecentOrders() {
                 <TableCell className="font-medium py-4">{order.dueDate}</TableCell>
                 <TableCell className="text-right py-4 pr-6">
                     {order.status === "Assigned" ? (
-                         <Button size="sm" className="bg-[#3E8940] hover:bg-[#3E8940]/90 h-8 px-6 font-bold">Accept</Button>
+                         <Button size="sm" className="bg-[#3E8940] hover:bg-[#3E8940]/90 h-8 px-6 font-bold" onClick={() => onOrderClick?.(order.id)}>Accept</Button>
                     ) : (
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-[#3E8940] hover:text-[#3E8940] hover:bg-[#3E8940]/10">
                             <MoreVertical className="h-5 w-5" />

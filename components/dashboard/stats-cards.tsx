@@ -47,7 +47,7 @@ export function StatsCards() {
         <Card key={stat.title}>
           <CardContent>
             <div className="flex items-center justify-between space-y-0">
-              <h3 className="text-sm font-medium font-bold text-[#3E8940]">{stat.title}</h3>
+              <h3 className="text-sm font-bold text-[#3E8940]">{stat.title}</h3>
               <div className={`p-2 rounded-lg ${stat.iconBg}`}>
                 <stat.icon className={`h-4 w-4 ${stat.iconColor}`} />
               </div>

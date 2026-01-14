@@ -1,9 +1,15 @@
+"use client"
+
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Download, Plus } from "lucide-react"
 import { StatsCards } from "@/components/dashboard/stats-cards"
 import { RecentOrders } from "@/components/dashboard/recent-orders"
+import { NewOrderModal } from "@/components/dashboard/new-order-modal"
 
 export default function DashboardPage() {
+  const [showNewOrder, setShowNewOrder] = useState(false)
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -27,7 +33,9 @@ export default function DashboardPage() {
       
       <StatsCards />
       
-      <RecentOrders />
+      <RecentOrders onOrderClick={() => setShowNewOrder(true)} />
+
+      <NewOrderModal open={showNewOrder} onOpenChange={setShowNewOrder} />
     </div>
   )
 }

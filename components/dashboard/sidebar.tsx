@@ -5,8 +5,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-// Import Button explicitly if it's a default export, otherwise named
-import { Button } from "@/components/ui/button" 
+import { useSidebar } from "@/components/dashboard/sidebar-provider"
+import { Button } from "@/components/ui/button"  
 import {
   LayoutDashboard,
   ClipboardList,
@@ -68,27 +68,15 @@ const bottomItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname()
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const { isCollapsed } = useSidebar()
 
   return (
     <div 
       className={cn(
         "flex h-full flex-col justify-between border-r bg-card py-4 transition-all duration-300 relative z-40",
-        isCollapsed ? "w-20" : "w-64"
+        isCollapsed ? "w-16" : "w-64"
       )}
     >
-      {/* Toggle Button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className={cn(
-          "absolute -right-4 top-6 h-8 w-8 rounded-full border bg-background shadow-md hover:bg-muted text-muted-foreground transition-transform duration-300 z-50",
-           isCollapsed ? "rotate-180" : ""
-        )}
-        onClick={() => setIsCollapsed(!isCollapsed)}
-      >
-        {isCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-      </Button>
 
       <div className="space-y-4 px-3">
         <div className="py-2">
@@ -100,7 +88,7 @@ export function DashboardSidebar() {
                 </div>
              ) : (
                 <div className="flex flex-col gap-1 items-center w-full">
-                   <div className="h-12 flex items-center justify-start w-full">
+                   <div className="h-12 flex items-center justify-center w-full">
                        <Image
                           src="/logo.png"
                           alt="Cleclo Logo"
@@ -110,7 +98,7 @@ export function DashboardSidebar() {
                           priority
                         />
                    </div>
-                   <span className="text-xs text-[#3E8940] font-bold tracking-wider uppercase w-full text-left ml-1">Vendor Portal</span>
+                   <span className="text-xs text-[#3E8940] font-bold tracking-wider uppercase text-center">Vendor Portal</span>
                 </div>
              )}
           </div>

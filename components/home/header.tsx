@@ -47,7 +47,7 @@ export default function Header() {
           {/* Desktop CTA */}
           <div className="hidden md:block">
             <Button asChild className="bg-primary hover:bg-primary/90">
-              <Link href="/login">Become a Vendor</Link>
+              <Link href="/signup">Become a Vendor</Link>
             </Button>
           </div>
 
@@ -76,7 +76,7 @@ export default function Header() {
               Contact
             </a>
             <Button asChild className="bg-primary hover:bg-primary/90 w-full">
-              <Link href="/login">Become a Vendor</Link>
+              <Link href="/signup">Become a Vendor</Link>
             </Button>
           </nav>
         )}
