@@ -15,6 +15,7 @@ import {
   Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 import { useState } from "react";
 
@@ -98,6 +99,7 @@ const getBadgeColor = (type: string) => {
 };
 
 export function NewOrderModal({ open, onOpenChange }: NewOrderModalProps) {
+  const router = useRouter();
   const [showDetails, setShowDetails] = useState(false);
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
 
@@ -283,12 +285,25 @@ export function NewOrderModal({ open, onOpenChange }: NewOrderModalProps) {
                 </div>
               </div>
               <div className="p-6 border-t border-slate-100 bg-white sticky bottom-0 z-20">
-                <Button
-                  className="w-full bg-[#0F172A] text-white font-bold h-12 rounded-xl text-base hover:bg-[#0F172A]/90 shadow-lg shadow-slate-900/10"
-                  onClick={() => setShowDetails(false)}
-                >
-                  Close
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-slate-200 text-slate-700 font-bold h-12 rounded-xl text-base hover:bg-slate-50 hover:text-slate-900"
+                    onClick={() => setShowDetails(false)}
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    className="flex-1 bg-[#3E8940] text-white font-bold h-12 rounded-xl text-base hover:bg-[#3E8940]/90 shadow-lg shadow-emerald-500/20"
+                    onClick={() => {
+                      setShowDetails(false);
+                      onOpenChange(false);
+                      router.push("/dashboard/schedule");
+                    }}
+                  >
+                    Confirm
+                  </Button>
+                </div>
               </div>
             </DialogContent>
           </Dialog>

@@ -46,11 +46,6 @@ const sidebarItems = [
     href: "/dashboard/earnings",
     icon: Wallet,
   },
-  {
-    title: "Inventory",
-    href: "/dashboard/inventory",
-    icon: Package,
-  },
 ]
 
 const bottomItems = [

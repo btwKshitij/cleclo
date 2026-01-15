@@ -1,126 +1,378 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
+import { useState } from "react";
+import Link from "next/link";
 import {
-  Bell,
   Calendar,
   ChevronDown,
   ChevronRight,
   Filter,
   MapPin,
   Clock,
-  DollarSign,
   Shirt,
+  Package,
+  Truck,
   CheckCircle2,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
-const ORDERS = [
+type OrderStatus = "new" | "accepted" | "processing" | "ready" | "completed";
+type ServiceSpeed = "economy" | "fast" | "express";
+
+interface Order {
+  id: string;
+  status: OrderStatus;
+  serviceSpeed: ServiceSpeed;
+  items: string;
+  service: string;
+  detergent: string;
+  pickupTime: string;
+  deliveryTime: string;
+  address: string;
+  distance: string;
+  earning: string;
+  customerName: string;
+}
+
+const ORDERS: Order[] = [
+  // New Orders
   {
     id: "ORD-4920",
-    status: "New Order",
-    serviceType: "Economy", // Using for badge
+    status: "new",
+    serviceSpeed: "economy",
     items: "Shirt x3, Jeans x2, Silk Scarf x1",
     service: "Wash & Iron",
     detergent: "Standard detergent",
     pickupTime: "Today, 2:00 PM",
-    pickupNote: "Expected Delivery: Tomorrow, 10 AM",
-    address: "123 Maple St, Downtown Apt .",
-    distance: "1.2 km away",
-    earning: "₹14.00",
-    statusBadge: "Running", // The right side badge
+    deliveryTime: "Tomorrow, 10:00 AM",
+    address: "123 Maple St, Downtown",
+    distance: "1.2 km",
+    earning: "₹140",
+    customerName: "John Smith",
   },
   {
     id: "ORD-4921",
-    status: "New Order",
-    serviceType: "Economy",
+    status: "new",
+    serviceSpeed: "fast",
     items: "Bedsheet x1, Pillow Case x4",
     service: "Dry Clean",
     detergent: "Delicate items",
     pickupTime: "Today, 4:30 PM",
-    pickupNote: "Expected Delivery: Wed, 12 PM",
+    deliveryTime: "Tomorrow, 12:00 PM",
     address: "456 Oak Ave, Uptown",
-    distance: "3.5 km away",
-    earning: "₹22.00",
-    statusBadge: "Canceled",
-    statusColor: "text-red-600 bg-red-100", // Custom color logic needed
+    distance: "3.5 km",
+    earning: "₹220",
+    customerName: "Sarah Johnson",
   },
   {
     id: "ORD-4925",
-    status: "New Order",
-    serviceType: "Economy",
+    status: "new",
+    serviceSpeed: "express",
     items: "Curtains x4, Sofa Covers x2",
     service: "Wash & Fold",
     detergent: "Heavy duty",
-    pickupTime: "Tomorrow, 9:00 AM",
-    pickupNote: "Expected Delivery: Wed, 5 PM",
+    pickupTime: "Today, 5:00 PM",
+    deliveryTime: "Today, 9:00 PM",
     address: "789 Pine Ln, Suburbs",
-    distance: "5.0 km away",
-    earning: "₹50.00",
-    statusBadge: "Delivered",
-    statusColor: "text-blue-600 bg-blue-100",
+    distance: "5.0 km",
+    earning: "₹500",
+    customerName: "Mike Chen",
   },
-]
+  // Accepted Orders
+  {
+    id: "ORD-4918",
+    status: "accepted",
+    serviceSpeed: "economy",
+    items: "Suit x1, Tie x2",
+    service: "Dry Clean",
+    detergent: "Premium care",
+    pickupTime: "Today, 11:00 AM",
+    deliveryTime: "Wed, 2:00 PM",
+    address: "321 Cedar Rd",
+    distance: "2.1 km",
+    earning: "₹350",
+    customerName: "David Wilson",
+  },
+  {
+    id: "ORD-4916",
+    status: "accepted",
+    serviceSpeed: "fast",
+    items: "Dress x2, Blouse x3",
+    service: "Wash & Iron",
+    detergent: "Gentle care",
+    pickupTime: "Today, 1:00 PM",
+    deliveryTime: "Tomorrow, 3:00 PM",
+    address: "555 Elm Street",
+    distance: "1.8 km",
+    earning: "₹280",
+    customerName: "Emily Brown",
+  },
+  // Processing Orders
+  {
+    id: "ORD-4912",
+    status: "processing",
+    serviceSpeed: "economy",
+    items: "Jeans x5, T-Shirts x8",
+    service: "Wash & Fold",
+    detergent: "Standard",
+    pickupTime: "Yesterday, 3:00 PM",
+    deliveryTime: "Tomorrow, 11:00 AM",
+    address: "888 Birch Ave",
+    distance: "4.2 km",
+    earning: "₹420",
+    customerName: "Alex Turner",
+  },
+  {
+    id: "ORD-4910",
+    status: "processing",
+    serviceSpeed: "express",
+    items: "Wedding Dress x1",
+    service: "Premium Dry Clean",
+    detergent: "Delicate fabrics",
+    pickupTime: "Today, 9:00 AM",
+    deliveryTime: "Today, 6:00 PM",
+    address: "999 Willow Lane",
+    distance: "2.5 km",
+    earning: "₹800",
+    customerName: "Lisa Anderson",
+  },
+  {
+    id: "ORD-4908",
+    status: "processing",
+    serviceSpeed: "fast",
+    items: "Uniforms x10",
+    service: "Wash & Iron",
+    detergent: "Commercial grade",
+    pickupTime: "Yesterday, 5:00 PM",
+    deliveryTime: "Tomorrow, 9:00 AM",
+    address: "444 Oak Street",
+    distance: "3.0 km",
+    earning: "₹600",
+    customerName: "Corporate Client",
+  },
+  {
+    id: "ORD-4905",
+    status: "processing",
+    serviceSpeed: "economy",
+    items: "Blankets x2, Comforter x1",
+    service: "Heavy Wash",
+    detergent: "Deep clean",
+    pickupTime: "2 days ago",
+    deliveryTime: "Tomorrow, 4:00 PM",
+    address: "222 Pine Road",
+    distance: "5.5 km",
+    earning: "₹380",
+    customerName: "Robert Kim",
+  },
+  {
+    id: "ORD-4902",
+    status: "processing",
+    serviceSpeed: "economy",
+    items: "Shirts x6, Pants x4",
+    service: "Wash & Iron",
+    detergent: "Standard",
+    pickupTime: "Yesterday, 2:00 PM",
+    deliveryTime: "Tomorrow, 2:00 PM",
+    address: "111 Maple Drive",
+    distance: "1.9 km",
+    earning: "₹320",
+    customerName: "James Lee",
+  },
+  // Ready Orders
+  {
+    id: "ORD-4900",
+    status: "ready",
+    serviceSpeed: "fast",
+    items: "Jacket x2, Pants x2",
+    service: "Dry Clean",
+    detergent: "Premium",
+    pickupTime: "2 days ago",
+    deliveryTime: "Today, 12:00 PM",
+    address: "777 Cherry St",
+    distance: "2.8 km",
+    earning: "₹450",
+    customerName: "Tom Harris",
+  },
+  {
+    id: "ORD-4898",
+    status: "ready",
+    serviceSpeed: "economy",
+    items: "Curtains x6",
+    service: "Steam Clean",
+    detergent: "Fabric refresh",
+    pickupTime: "3 days ago",
+    deliveryTime: "Today, 3:00 PM",
+    address: "333 Walnut Ave",
+    distance: "4.0 km",
+    earning: "₹520",
+    customerName: "Nancy White",
+  },
+  // Completed Orders
+  {
+    id: "ORD-4895",
+    status: "completed",
+    serviceSpeed: "express",
+    items: "Party Dress x1, Accessories",
+    service: "Express Clean",
+    detergent: "Delicate",
+    pickupTime: "Yesterday",
+    deliveryTime: "Yesterday, 8:00 PM",
+    address: "666 Spruce Lane",
+    distance: "3.2 km",
+    earning: "₹650",
+    customerName: "Jennifer Davis",
+  },
+  {
+    id: "ORD-4890",
+    status: "completed",
+    serviceSpeed: "economy",
+    items: "Bedsheets x4, Towels x8",
+    service: "Wash & Fold",
+    detergent: "Fresh scent",
+    pickupTime: "2 days ago",
+    deliveryTime: "Yesterday, 10:00 AM",
+    address: "123 Ash Road",
+    distance: "2.0 km",
+    earning: "₹300",
+    customerName: "Chris Martin",
+  },
+];
 
-const TABS = [
-  { label: "New", count: 3, active: true },
-  { label: "Accepted", count: 0, active: false },
-  { label: "In Processing", count: 5, active: false },
-  { label: "Ready", count: 0, active: false },
-  { label: "Completed", count: 0, active: false },
-]
+const TABS: { label: string; value: OrderStatus }[] = [
+  { label: "New", value: "new" },
+  { label: "Accepted", value: "accepted" },
+  { label: "In Processing", value: "processing" },
+  { label: "Ready", value: "ready" },
+  { label: "Completed", value: "completed" },
+];
+
+const getStatusColor = (status: OrderStatus) => {
+  switch (status) {
+    case "new":
+      return "bg-orange-100 text-orange-700";
+    case "accepted":
+      return "bg-blue-100 text-blue-700";
+    case "processing":
+      return "bg-purple-100 text-purple-700";
+    case "ready":
+      return "bg-green-100 text-green-700";
+    case "completed":
+      return "bg-slate-100 text-slate-700";
+  }
+};
+
+const getSpeedColor = (speed: ServiceSpeed) => {
+  switch (speed) {
+    case "economy":
+      return "text-[#3E8940] border-[#3E8940]/30 bg-[#3E8940]/5";
+    case "fast":
+      return "text-blue-600 border-blue-300 bg-blue-50";
+    case "express":
+      return "text-orange-600 border-orange-300 bg-orange-50";
+  }
+};
+
+const getLeftBorderColor = (status: OrderStatus) => {
+  switch (status) {
+    case "new":
+      return "bg-orange-500";
+    case "accepted":
+      return "bg-blue-500";
+    case "processing":
+      return "bg-purple-500";
+    case "ready":
+      return "bg-[#3E8940]";
+    case "completed":
+      return "bg-slate-400";
+  }
+};
 
 export default function OrdersPage() {
-  const [liveUpdates, setLiveUpdates] = useState(true)
+  const [activeTab, setActiveTab] = useState<OrderStatus>("new");
+  const [serviceFilter, setServiceFilter] = useState<ServiceSpeed | "all">(
+    "all"
+  );
+  const [liveUpdates, setLiveUpdates] = useState(true);
+
+  const filteredOrders = ORDERS.filter((order) => {
+    const matchesTab = order.status === activeTab;
+    const matchesService =
+      serviceFilter === "all" || order.serviceSpeed === serviceFilter;
+    return matchesTab && matchesService;
+  });
+
+  const getTabCount = (status: OrderStatus) => {
+    return ORDERS.filter((o) => o.status === status).length;
+  };
 
   return (
     <div className="flex-1 space-y-6">
-
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Orders Dashboard</h1>
-          <p className="text-slate-500">Manage your incoming laundry orders and track earnings in real-time.</p>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Orders Dashboard
+          </h1>
+          <p className="text-slate-500">
+            Manage your incoming laundry orders and track earnings in real-time.
+          </p>
         </div>
-        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border shadow-sm">
-          <div className={`h-2.5 w-2.5 rounded-full ${liveUpdates ? "bg-[#3E8940] animate-pulse" : "bg-slate-300"}`} />
-          <span className="text-sm font-medium text-slate-700">Live Updates On</span>
-          {/* Toggle logic could be a Switch or just visual */}
-        </div>
+        <button
+          onClick={() => setLiveUpdates(!liveUpdates)}
+          className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+        >
+          <div
+            className={cn(
+              "h-2.5 w-2.5 rounded-full transition-colors",
+              liveUpdates ? "bg-[#3E8940] animate-pulse" : "bg-slate-300"
+            )}
+          />
+          <span className="text-sm font-medium text-slate-700">
+            Live Updates {liveUpdates ? "On" : "Off"}
+          </span>
+        </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-8 border-b pb-1 overflow-x-auto">
-        {TABS.map((tab) => (
-          <button
-            key={tab.label}
-            className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-all whitespace-nowrap ${
-              tab.active
-                ? "border-[#3E8940] text-[#3E8940] font-bold"
-                : "border-transparent text-slate-500 font-medium hover:text-slate-700 hover:border-slate-300"
-            }`}
-          >
-            {tab.label}
-            {tab.count > 0 && (
-              <span
-                className={`px-2 py-0.5 text-xs rounded-full ${
-                  tab.active ? "bg-[#3E8940] text-white" : "bg-slate-200 text-slate-600"
-                }`}
-              >
-                {tab.count}
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="flex items-center gap-6 border-b pb-1 overflow-x-auto">
+        {TABS.map((tab) => {
+          const count = getTabCount(tab.value);
+          const isActive = activeTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              onClick={() => setActiveTab(tab.value)}
+              className={cn(
+                "flex items-center gap-2 pb-3 px-1 border-b-2 transition-all whitespace-nowrap",
+                isActive
+                  ? "border-[#3E8940] text-[#3E8940] font-bold"
+                  : "border-transparent text-slate-500 font-medium hover:text-slate-700 hover:border-slate-300"
+              )}
+            >
+              {tab.label}
+              {count > 0 && (
+                <span
+                  className={cn(
+                    "px-2 py-0.5 text-xs rounded-full",
+                    isActive
+                      ? "bg-[#3E8940] text-white"
+                      : "bg-slate-200 text-slate-600"
+                  )}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Filters */}
@@ -136,7 +388,10 @@ export default function OrdersPage() {
           </SelectContent>
         </Select>
 
-        <Button variant="outline" className="bg-white border-slate-200 h-10 rounded-xl font-medium text-slate-700 px-4">
+        <Button
+          variant="outline"
+          className="bg-white border-slate-200 h-10 rounded-xl font-medium text-slate-700 px-4"
+        >
           <Calendar className="w-4 h-4 mr-2" />
           Today
           <ChevronDown className="w-4 h-4 ml-2 opacity-50" />
@@ -145,108 +400,217 @@ export default function OrdersPage() {
         <div className="h-8 w-px bg-slate-200 mx-1" />
 
         <div className="flex items-center bg-slate-100 p-1 rounded-xl">
-            <button className="px-4 py-1.5 bg-[#3E8940]/10 text-[#3E8940] text-sm font-bold rounded-lg shadow-sm">Economy</button>
-            <button className="px-4 py-1.5 text-slate-600 text-sm font-medium hover:bg-slate-200 rounded-lg transition-colors">Fast</button>
-            <button className="px-4 py-1.5 text-slate-600 text-sm font-medium hover:bg-slate-200 rounded-lg transition-colors">Express</button>
+          {(["all", "economy", "fast", "express"] as const).map((speed) => (
+            <button
+              key={speed}
+              onClick={() => setServiceFilter(speed)}
+              className={cn(
+                "px-4 py-1.5 text-sm font-medium rounded-lg transition-colors capitalize",
+                serviceFilter === speed
+                  ? "bg-[#3E8940]/10 text-[#3E8940] font-bold shadow-sm"
+                  : "text-slate-600 hover:bg-slate-200"
+              )}
+            >
+              {speed === "all" ? "All" : speed}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Orders List */}
       <div className="space-y-4">
-        {ORDERS.map((order) => (
-          <div
-            key={order.id}
-            className="group relative bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
-          >
-            {/* Green Left Border Line */}
-            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#3E8940] rounded-l-full" />
-
-            <div className="flex flex-col md:flex-row gap-6 pl-4">
-              {/* Left Section: Info */}
-              <div className="flex-1 space-y-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-bold text-slate-900 tracking-tight">{order.id}</h3>
-                  <Badge className="bg-orange-100 text-orange-700 border-none hover:bg-orange-200 uppercase text-[10px] font-bold tracking-wider rounded-md px-2 py-0.5">
-                    {order.status}
-                  </Badge>
-                  <Badge variant="outline" className="text-[#3E8940] border-[#3E8940]/30 bg-[#3E8940]/5 text-[10px] font-bold gap-1 rounded-md px-2 py-0.5">
-                    <Clock className="w-3 h-3" />
-                    {order.serviceType}
-                  </Badge>
-                </div>
-                
-                <p className="text-base font-medium text-slate-800">{order.items}</p>
-              </div>
-
-              {/* Right Section: Details & Status */}
-              <div className="flex-2 grid grid-cols-1 sm:grid-cols-2 gap-6 relative">
-                 {/* Detail Column 1 */}
-                 <div className="space-y-4">
-                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-blue-50 text-blue-600 rounded-lg shrink-0 mt-0.5">
-                            <Shirt className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-slate-900">{order.service}</p>
-                            <p className="text-xs text-slate-500 font-medium">{order.detergent}</p>
-                        </div>
-                     </div>
-
-                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-[#3E8940]/10 text-[#3E8940] rounded-lg shrink-0 mt-0.5">
-                            <Clock className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-slate-900">Pickup: <span className="text-amber-700">{order.pickupTime.split(',')[0]}</span>{order.pickupTime.split(',')[1]}</p>
-                            <p className="text-xs text-slate-500 font-medium">{order.pickupNote}</p>
-                        </div>
-                     </div>
-
-                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-slate-100 text-slate-600 rounded-lg shrink-0 mt-0.5">
-                            <MapPin className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-slate-900 block truncate max-w-[200px]">{order.address}</p>
-                            <p className="text-xs text-slate-500 font-medium">{order.distance}</p>
-                        </div>
-                     </div>
-                 </div>
-
-                 {/* Detail Column 2 (Status & Money) */}
-                 <div className="flex flex-col justify-between items-end text-right h-full py-1">
-                     <div>
-                         <Badge className={`px-3 py-2 mt-2 rounded-md text-xs font-bold uppercase tracking-wider ${
-                            order.statusBadge === "Running" ? "bg-[#3E8940]/10 text-[#3E8940] hover:bg-[#3E8940]/20 border-[#3E8940]/30 border" :
-                            order.statusBadge === "Canceled" ? "bg-red-50 text-red-700 hover:bg-red-100 border-red-200 border" :
-                            "bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200 border"
-                         }`}>
-                             {order.statusBadge}
-                         </Badge>
-                     </div>
-
-                     <div className="mt-auto mb-2">
-                         <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400 mb-1">Your Earning</p>
-                         <p className="text-2xl font-black text-[#3E8940]">{order.earning}</p>
-                     </div>
-                     
-                     <Link href={`/dashboard/orders/${order.id}`} className="flex items-center text-[#3E8940] text-xs font-bold cursor-pointer hover:underline group-hover/btn:translate-x-1 transition-transform">
-                        View Details <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                     </Link>
-                 </div>
-              </div>
-
-            </div>
+        {filteredOrders.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 border border-slate-200 text-center">
+            <Package className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-slate-900 mb-1">
+              No orders found
+            </h3>
+            <p className="text-slate-500">
+              {activeTab === "new"
+                ? "No new orders at the moment. Check back soon!"
+                : `No ${activeTab} orders matching your filters.`}
+            </p>
           </div>
-        ))}
-      </div>
-      
-      {/* Pagination / Scroll hint */}
-      <div className="bg-slate-50 rounded-xl border-dashed border-2 border-slate-200 p-4 flex items-center justify-center gap-2 text-slate-500 text-sm font-medium">
-         <Clock className="w-4 h-4" />
-         Scroll down to view Accepted and Processing orders
+        ) : (
+          filteredOrders.map((order) => (
+            <div
+              key={order.id}
+              className="group relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+            >
+              {/* Left Border Line */}
+              <div
+                className={cn(
+                  "absolute left-0 top-0 bottom-0 w-1.5 rounded-l-full",
+                  getLeftBorderColor(order.status)
+                )}
+              />
+
+              <div className="flex flex-col md:flex-row gap-5 pl-4">
+                {/* Left Section: Info */}
+                <div className="flex-1 space-y-3">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                      {order.id}
+                    </h3>
+                    <Badge
+                      className={cn(
+                        "border-none uppercase text-[10px] font-bold tracking-wider rounded-md px-2 py-0.5",
+                        getStatusColor(order.status)
+                      )}
+                    >
+                      {order.status === "processing"
+                        ? "In Progress"
+                        : order.status}
+                    </Badge>
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "text-[10px] font-bold gap-1 rounded-md px-2 py-0.5 uppercase",
+                        getSpeedColor(order.serviceSpeed)
+                      )}
+                    >
+                      <Clock className="w-3 h-3" />
+                      {order.serviceSpeed}
+                    </Badge>
+                  </div>
+
+                  <p className="text-sm font-medium text-slate-700">
+                    {order.items}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Customer: {order.customerName}
+                  </p>
+                </div>
+
+                {/* Right Section: Details & Status */}
+                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Detail Column 1 */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-blue-50 text-blue-600 rounded-lg shrink-0">
+                        <Shirt className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          {order.service}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {order.detergent}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-[#3E8940]/10 text-[#3E8940] rounded-lg shrink-0">
+                        <Truck className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          Pickup: {order.pickupTime}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Delivery: {order.deliveryTime}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-slate-100 text-slate-600 rounded-lg shrink-0">
+                        <MapPin className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          {order.address}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {order.distance} away
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Detail Column 2 (Earning & Actions) */}
+                  <div className="flex flex-col justify-between items-end text-right h-full py-1">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400 mb-1">
+                        Your Earning
+                      </p>
+                      <p className="text-2xl font-black text-[#3E8940]">
+                        {order.earning}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-2 items-end">
+                      {order.status === "new" && (
+                        <Button
+                          size="sm"
+                          className="bg-[#3E8940] hover:bg-[#3E8940]/90 h-8 text-xs"
+                        >
+                          Accept Order
+                        </Button>
+                      )}
+                      {order.status === "accepted" && (
+                        <Button
+                          size="sm"
+                          className="bg-purple-600 hover:bg-purple-700 h-8 text-xs"
+                        >
+                          Start Processing
+                        </Button>
+                      )}
+                      {order.status === "processing" && (
+                        <Button
+                          size="sm"
+                          className="bg-green-600 hover:bg-green-700 h-8 text-xs"
+                        >
+                          Mark Ready
+                        </Button>
+                      )}
+                      {order.status === "ready" && (
+                        <Button
+                          size="sm"
+                          className="bg-blue-600 hover:bg-blue-700 h-8 text-xs"
+                        >
+                          Complete Delivery
+                        </Button>
+                      )}
+                      {order.status === "completed" && (
+                        <Badge className="bg-green-100 text-green-700 border-none gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Completed
+                        </Badge>
+                      )}
+                      <Link
+                        href={`/dashboard/orders/${order.id}`}
+                        className="flex items-center text-[#3E8940] text-xs font-bold cursor-pointer hover:underline"
+                      >
+                        View Details{" "}
+                        <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
+      {/* Summary */}
+      {filteredOrders.length > 0 && (
+        <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-between text-slate-600 text-sm">
+          <span>
+            Showing <strong>{filteredOrders.length}</strong> {activeTab} orders
+            {serviceFilter !== "all" && ` • ${serviceFilter} service`}
+          </span>
+          <span className="font-semibold text-[#3E8940]">
+            Total Earnings: ₹
+            {filteredOrders.reduce(
+              (sum, o) => sum + parseInt(o.earning.replace(/[₹,]/g, "")),
+              0
+            )}
+          </span>
+        </div>
+      )}
     </div>
-  )
+  );
 }
